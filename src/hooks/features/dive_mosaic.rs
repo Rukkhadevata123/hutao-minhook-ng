@@ -19,6 +19,7 @@ const CALL_REL32_LEN: usize = 5;
 const MOSAIC_CALL_PATCH: [u8; CALL_REL32_LEN] = [0xB8, 0x00, 0x00, 0x00, 0x00];
 
 const SCAN_WINDOW: usize = 0x800;
+const MOSAIC_CALL_ORDINAL: usize = 6;
 
 struct CallSitePatch {
     addr: usize,
@@ -64,7 +65,7 @@ fn locate() -> Option<CallSitePatch> {
 
 fn find_mosaic_effect_call(entry: *mut c_void, effect: *mut c_void) -> Option<*mut c_void> {
     let base = entry as *const u8;
-    let mut last = None;
+    let mut seen = 0usize;
     for i in 0..SCAN_WINDOW.saturating_sub(CALL_REL32_LEN) {
         let call = unsafe { base.add(i) };
         if unsafe { *call } != CALL_REL32 {
@@ -75,11 +76,15 @@ fn find_mosaic_effect_call(entry: *mut c_void, effect: *mut c_void) -> Option<*m
             REL32_DISPLACEMENT,
             CALL_REL32_LEN,
         );
-        if target == effect {
-            last = Some(call as *mut c_void);
+        if target != effect {
+            continue;
+        }
+        seen += 1;
+        if seen == MOSAIC_CALL_ORDINAL {
+            return Some(call as *mut c_void);
         }
     }
-    last
+    None
 }
 
 unsafe fn write_bytes(addr: *mut u8, bytes: &[u8; CALL_REL32_LEN]) -> bool {
