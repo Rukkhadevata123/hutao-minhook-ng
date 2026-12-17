@@ -33,6 +33,7 @@ pub struct Config {
     // Features
     pub enable_redirect_craft_override: bool,
     pub enable_remove_team_anim: bool,
+    pub enable_clock_page_speed_up: bool,
 
     // Hotkeys
     pub toggle_key: i32,
@@ -59,6 +60,7 @@ impl Default for Config {
             disable_show_damage_text: false,
             enable_redirect_craft_override: false,
             enable_remove_team_anim: false,
+            enable_clock_page_speed_up: false,
             toggle_key: VK_HOME as i32,
             craft_key: VK_OEM_1 as i32,
         }
@@ -429,6 +431,13 @@ pub fn load_config() {
         new_config.enable_remove_team_anim = GetPrivateProfileIntW(
             section_features.as_ptr(),
             to_wstring("RemoveTeamAnimation").as_ptr(),
+            0,
+            path_ptr,
+        ) != 0;
+
+        new_config.enable_clock_page_speed_up = GetPrivateProfileIntW(
+            section_features.as_ptr(),
+            to_wstring("InLevelClockPageSpeedUp").as_ptr(),
             0,
             path_ptr,
         ) != 0;

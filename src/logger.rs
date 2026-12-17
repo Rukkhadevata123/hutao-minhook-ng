@@ -8,6 +8,7 @@ use std::{
 use windows_sys::Win32::{
     Foundation::{HMODULE, MAX_PATH},
     System::LibraryLoader::GetModuleFileNameW,
+    System::Threading::GetCurrentProcessId,
 };
 
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
@@ -23,7 +24,17 @@ pub fn setup_path(h_module: HMODULE) {
 
         let dll_path = PathBuf::from(String::from_utf16_lossy(&path[..len as usize]));
         if let Some(parent) = dll_path.parent() {
-            let _ = LOG_PATH.set(parent.join("hutao_minhook_ng.log"));
+            let path = parent.join("hutao_minhook_ng.log");
+            if std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&path)
+                .is_ok()
+            {
+                let _ = LOG_PATH.set(path);
+            } else {
+                let _ = LOG_PATH.set(std::env::temp_dir().join("hutao_minhook_ng.log"));
+            }
         }
     }
 }
@@ -33,10 +44,6 @@ pub fn enabled() -> bool {
 }
 
 pub fn start_session() {
-    if !enabled() {
-        return;
-    }
-
     let Some(path) = LOG_PATH.get() else {
         return;
     };
@@ -45,12 +52,18 @@ pub fn start_session() {
         return;
     };
 
+    let mut line = String::new();
+    let _ = writeln!(line, "session: begin pid={}", unsafe {
+        GetCurrentProcessId()
+    });
     let _ = OpenOptions::new()
         .create(true)
-        .write(true)
-        .truncate(true)
+        .append(true)
         .open(path)
-        .and_then(|mut file| file.write_all(b"logger: start\n"));
+        .and_then(|mut file| {
+            file.set_len(0)?;
+            file.write_all(line.as_bytes())
+        });
 }
 
 pub fn write(args: fmt::Arguments<'_>) {

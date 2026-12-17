@@ -1,6 +1,7 @@
 pub(crate) mod actions;
 pub(crate) mod display;
 pub(crate) mod dive_mosaic;
+pub(crate) mod time;
 pub(crate) mod ui;
 
 use crate::{
@@ -63,6 +64,7 @@ pub enum FeatureId {
     FrameRate,
     Fog,
     Fov,
+    ClockPage,
 }
 
 #[derive(Clone, Copy)]
@@ -199,7 +201,7 @@ pub struct GameContext<'a> {
     pub config: &'a Config,
 }
 
-static FEATURES: [Feature; 13] = [
+static FEATURES: [Feature; 14] = [
     // Always-on pump driver.
     Feature::new(
         FeatureId::PumpDriver,
@@ -294,6 +296,14 @@ static FEATURES: [Feature; 13] = [
         )],
         &[],
     ),
+    Feature::new(
+        FeatureId::ClockPage,
+        &[Hook::new(
+            InLevelClockPageOkButtonClicked,
+            time::hook_clock_page_ok as *mut c_void,
+        )],
+        &[InLevelClockPageBack],
+    ),
 ];
 
 pub fn active_features(config: &Config) -> Vec<Feature> {
@@ -323,5 +333,6 @@ fn feature_enabled(id: FeatureId, config: &Config) -> bool {
         FeatureId::FrameRate => config.enable_fps_override,
         FeatureId::Fog => config.enable_display_fog_override,
         FeatureId::Fov => config.enable_fov_override,
+        FeatureId::ClockPage => config.enable_clock_page_speed_up,
     }
 }

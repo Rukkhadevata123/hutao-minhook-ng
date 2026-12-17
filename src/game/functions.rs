@@ -2,8 +2,9 @@ use crate::game::{
     abi::{
         CameraBrainFlushFn, ChangeFovFn, CheckCanEnterFn, CheckCanOpenMapFn, CraftEntryFn,
         CraftEntryPartnerFn, DisplayFogFn, EventCameraMoveFn, FindGameObjectFn, FindStringFn,
-        GetFrameCountFn, OpenTeamFn, OpenTeamPageAccordinglyFn, PlayerPerspectiveFn, SetActiveFn,
-        SetFrameCountFn, SetupQuestBannerFn, ShowDamageTextFn, SwitchInputDeviceToTouchScreenFn,
+        GetFrameCountFn, InLevelClockPageBackFn, InLevelClockPageOkButtonClickedFn, OpenTeamFn,
+        OpenTeamPageAccordinglyFn, PlayerPerspectiveFn, SetActiveFn, SetFrameCountFn,
+        SetupQuestBannerFn, ShowDamageTextFn, SwitchInputDeviceToTouchScreenFn,
     },
     il2cpp::Il2CppString,
 };
@@ -32,6 +33,60 @@ pub unsafe fn original_frame_count() -> Option<i32> {
     }
     let original: GetFrameCountFn = unsafe { std::mem::transmute(ptr) };
     silent(|| unsafe { original() })
+}
+
+pub unsafe fn original_in_level_clock_page_ok_button_clicked(p_this: *mut c_void) -> bool {
+    let ptr = state::original(GameFunction::InLevelClockPageOkButtonClicked);
+    if ptr.is_null() {
+        return false;
+    }
+    let original: InLevelClockPageOkButtonClickedFn = unsafe { std::mem::transmute(ptr) };
+    logged(
+        "original_in_level_clock_page_ok_button_clicked",
+        || unsafe { original(p_this) },
+    )
+    .is_some()
+}
+
+const CLOCK_PAGE_VIEW_OFFSET: usize = 0x228;
+const CLOCK_PAGE_CAN_USE_CLOCK_OFFSET: usize = 0xd6;
+
+pub unsafe fn suppress_in_level_clock_page_tick(p_this: *mut c_void) -> bool {
+    if p_this.is_null() {
+        return false;
+    }
+    logged("suppress_in_level_clock_page_tick", || unsafe {
+        let view = ptr::read(
+            p_this
+                .cast::<u8>()
+                .add(CLOCK_PAGE_VIEW_OFFSET)
+                .cast::<*mut c_void>(),
+        );
+        if view.is_null() {
+            return false;
+        }
+        let flag = view.cast::<u8>().add(CLOCK_PAGE_CAN_USE_CLOCK_OFFSET);
+        ptr::write(flag, 1);
+        ptr::read(flag) == 1
+    })
+    .unwrap_or(false)
+}
+
+pub unsafe fn back_in_level_clock_page(p_this: *mut c_void) -> bool {
+    let ptr = state::helper(GameFunction::InLevelClockPageBack);
+    if ptr.is_null() {
+        return false;
+    }
+    let back: InLevelClockPageBackFn = unsafe { std::mem::transmute(ptr) };
+    logged("back_in_level_clock_page", || unsafe {
+        back(p_this, ptr::null_mut())
+    })
+    .is_some()
+}
+
+pub fn clock_page_speed_up_ready() -> bool {
+    !state::original(GameFunction::InLevelClockPageOkButtonClicked).is_null()
+        && !state::helper(GameFunction::InLevelClockPageBack).is_null()
 }
 
 pub unsafe fn set_frame_count(value: i32) -> bool {

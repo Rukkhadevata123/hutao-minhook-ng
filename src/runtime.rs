@@ -50,13 +50,15 @@ pub unsafe extern "system" fn run(h_module: *mut c_void) -> u32 {
         }
 
         if !hooks::install() {
+            logger::write(format_args!("runtime: hook installation failed"));
             return 0;
         }
+        logger::write(format_args!("runtime: hooks installed"));
 
         while !hooks::is_game_update_ready() {
             Sleep(1000);
         }
-        logger::debug!("runtime: game update ready");
+        logger::write(format_args!("runtime: game update ready"));
 
         commands::request(Command::UpdateUidVisibility);
 

@@ -97,6 +97,12 @@ game_functions! {
         "E8 ? ? ? ? 0F 57 C0 F3 0F 2A C0 F3 0F 10 35",
         1,
     ),
+    InLevelClockPageOkButtonClicked => (
+        "56 48 83 EC 20 48 89 CE 80 3D ? ? ? ? 01 74 ? 48 8B 0D ? ? ? ? 80 B9 C7 00 00 00 00 74 ? B9 4E 0D 00 00 E8 ? ? ? ?",
+    ),
+    InLevelClockPageBack => (
+        "56 57 48 83 EC 38 0F 29 74 24 20 48 89 CE 80 3D ? ? ? ? 00 0F 84 ? ? ? ? 80 3D ? ? ? ? 01 0F 84 ? ? ? ? C6 86 55 02 00 00 01",
+    ),
     SetFrameCount => (
         "E8 ? ? ? ? E8 ? ? ? ? 83 F8 1F 0F 9C 05 ? ? ? ? 48 8B 05",
         1,

@@ -2,6 +2,8 @@ use crate::game::il2cpp::Il2CppString;
 use std::ffi::{c_char, c_void};
 
 pub type GetFrameCountFn = unsafe extern "system" fn() -> i32;
+pub type InLevelClockPageOkButtonClickedFn = unsafe extern "system" fn(*mut c_void);
+pub type InLevelClockPageBackFn = unsafe extern "system" fn(*mut c_void, *mut c_void);
 pub type SetFrameCountFn = unsafe extern "system" fn(i32) -> i32;
 pub type ChangeFovFn = unsafe extern "system" fn(*mut c_void, f32) -> i32;
 pub type CameraBrainFlushFn = unsafe extern "system" fn(*mut c_void) -> i64;
